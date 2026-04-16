@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lito — Iniciar sesión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141416;
+    --surface2: #1c1c20;
+    --border: rgba(255,255,255,0.07);
+    --border-focus: rgba(162,143,255,0.6);
+    --accent: #a28fff;
+    --accent2: #6fdfb8;
+    --text: #f0eefc;
+    --text2: rgba(240,238,252,0.55);
+    --text3: rgba(240,238,252,0.3);
+    --danger: #ff6b6b;
+    --warn: #ffb347;
+    --success: #6fdfb8;
+    --radius: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(162,143,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(162,143,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(162,143,255,0.08) 0%, transparent 70%);
+    top: -150px; right: -150px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 1rem;
+  }
+
+  /* Logo */
+  .logo-wrap {
+    text-align: center;
+    margin-bottom: 2rem;
+    animation: fadeDown .5s ease both;
+  }
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #a28fff 0%, #6fdfb8 100%);
+    border-radius: 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: #0d0d0f;
+    margin-bottom: .75rem;
+    box-shadow: 0 0 40px rgba(162,143,255,0.3);
+  }
+  .logo-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    letter-spacing: -.5px;
+    background: linear-gradient(135deg, #f0eefc 30%, #a28fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem 2rem 1.75rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 24px 64px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,0.03) inset;
+    animation: fadeUp .5s ease both .1s;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: .35rem;
+    font-weight: 400;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 1.75rem;
+    line-height: 1.5;
+  }
+
+  /* Form elements */
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 4px rgba(162,143,255,0.1);
+  }
+  .field input::placeholder { color: var(--text3); }
+
+  /* Password wrapper */
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 42px; }
+  .eye-btn {
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    padding: 4px;
+    transition: color .2s;
+  }
+  .eye-btn:hover { color: var(--accent); }
+
+  /* Primary button */
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #a28fff, #7b69e8);
+    border: none;
+    border-radius: var(--radius);
+    color: #0d0d0f;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 1.25rem;
+    transition: opacity .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(162,143,255,0.3);
+    letter-spacing: .02em;
+  }
+  .btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(162,143,255,0.4); }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* Ghost button */
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+    width: 100%;
+    margin-top: .75rem;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+  /* Alert boxes */
+  .alert {
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 1rem;
+    display: none;
+    animation: shake .3s ease both;
+    line-height: 1.5;
+  }
+  .alert-danger { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: #ff9f9f; }
+  .alert-info { background: rgba(162,143,255,0.1); border: 1px solid rgba(162,143,255,0.25); color: var(--accent); display: block; }
+  .alert-success { background: rgba(111,223,184,0.1); border: 1px solid rgba(111,223,184,0.25); color: var(--success); }
+  .alert-warn { background: rgba(255,179,71,0.1); border: 1px solid rgba(255,179,71,0.25); color: var(--warn); }
+
+  /* Timer bar */
+  .timer-wrap { margin-bottom: 1.5rem; }
+  .timer-track {
+    height: 3px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .timer-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .9s linear, background .5s;
+  }
+  .timer-text { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  /* OTP boxes */
+  .otp-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: .75rem 0 1rem;
+  }
+  .otp-box {
+    width: 46px; height: 56px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 22px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+  }
+  .otp-box:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 4px rgba(162,143,255,0.1);
+    transform: translateY(-2px);
+  }
+  .otp-box.filled { border-color: rgba(162,143,255,0.4); }
+
+  /* Session dashboard */
+  .session-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .session-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  .session-row + .session-row { border-top: 1px solid var(--border); }
+  .session-row .key { color: var(--text3); }
+  .session-row .val { color: var(--text2); font-family: 'DM Mono', monospace; font-size: 12px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .badge-green { background: rgba(111,223,184,0.12); color: var(--success); border: 1px solid rgba(111,223,184,0.2); }
+  .badge-purple { background: rgba(162,143,255,0.12); color: var(--accent); border: 1px solid rgba(162,143,255,0.2); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .dot-green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 12px;
+    color: var(--text3);
+    animation: fadeUp .5s ease both .2s;
+  }
+  .footer a { color: var(--text3); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; }
+  .footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Separator */
+  .sep { display: flex; align-items: center; gap: 12px; margin: 1.25rem 0 .5rem; }
+  .sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .sep span { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  /* Hint chip */
+  .hint-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: .75rem;
+    width: 100%;
+    cursor: pointer;
+    transition: border-color .2s;
+    font-family: 'DM Mono', monospace;
+  }
+  .hint-chip:hover { border-color: rgba(162,143,255,0.3); }
+  .hint-label { color: var(--text3); font-family: 'DM Sans', sans-serif; font-size: 11px; margin-right: 4px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Logo -->
+  <div class="logo-wrap">
+    <div class="logo-mark">L</div>
+    <div class="logo-name">lito</div>
+  </div>
+
+  <!-- ═══════════════════════════ PANEL: LOGIN ═══════════════════════════ -->
+  <div class="card" id="panel-login">
+    <div class="panel active" id="view-login">
+      <p class="card-title">Iniciar sesión</p>
+      <p class="card-sub">Accede a tu cuenta de forma segura</p>
+
+      <div class="field">
+        <label for="inp-email">Correo electrónico</label>
+        <input type="email" id="inp-email" value="santiago@lito.co" placeholder="usuario@correo.com" autocomplete="username"/>
+      </div>
+      <div class="field">
+        <label for="inp-pass">Contraseña</label>
+        <div class="pass-wrap">
+          <input type="password" id="inp-pass" placeholder="Tu contraseña" autocomplete="current-password"/>
+          <button class="eye-btn" onclick="togglePass('inp-pass',this)" type="button" title="Mostrar contraseña">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="alert alert-danger" id="err-login"></div>
+
+      <button class="btn-primary" id="btn-login" onclick="doLogin()">Continuar →</button>
+
+      <div class="sep"><span>credenciales de prueba</span></div>
+      <div class="hint-chip" onclick="fillDemo()">
+        <span class="hint-label">usuario</span>santiago@lito.co
+        <span style="margin: 0 4px; color: var(--border)">·</span>
+        <span class="hint-label">clave</span>Lito2024!
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ PANEL: 2FA ═══════════════════════════ -->
+  <div class="card" id="panel-2fa" style="display:none">
+    <p class="card-title">Verificación en dos pasos</p>
+    <p class="card-sub">Ingresa el código de 6 dígitos enviado a <strong id="lbl-email" style="color:var(--accent);font-weight:400"></strong></p>
+
+    <div class="timer-wrap">
+      <div class="timer-track"><div class="timer-fill" id="fill-otp" style="width:100%;background:var(--accent)"></div></div>
+      <div class="timer-text" id="txt-otp">El código expira en 120s</div>
+    </div>
+
+    <div class="otp-row" id="otp-row">
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+    </div>
+
+    <div class="alert alert-info" id="otp-hint">
+      📨 Código enviado (demo): <strong id="otp-val" style="font-family:'DM Mono',monospace;letter-spacing:.15em"></strong>
+    </div>
+    <div class="alert alert-danger" id="err-2fa"></div>
+
+    <button class="btn-primary" id="btn-verify" onclick="verify2FA()">Verificar identidad</button>
+    <button class="btn-ghost" onclick="resendOTP()">Reenviar código</button>
+    <button class="btn-ghost" onclick="backToLogin()" style="color:var(--text3);border-color:transparent;margin-top:.25rem;font-size:12px">← Volver al login</button>
+  </div>
+
+  <!-- ═══════════════════════════ PANEL: SESIÓN ACTIVA ═══════════════════════════ -->
+  <div class="card" id="panel-home" style="display:none">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem">
+      <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#a28fff,#6fdfb8);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:18px;color:#0d0d0f;flex-shrink:0" id="session-avatar">S</div>
+      <div>
+        <p style="font-size:15px;font-weight:500;color:var(--text)" id="session-name">Santiago</p>
+        <p style="font-size:12px;color:var(--text3)" id="session-email">santiago@lito.co</p>
+      </div>
+      <span class="badge badge-green" style="margin-left:auto"><span class="dot dot-green" style="animation:pulse 2s infinite"></span>activo</span>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-track"><div class="timer-fill" id="fill-session" style="width:100%;background:var(--success)"></div></div>
+      <div class="timer-text" id="txt-session"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-row">
+        <span class="key">Sesión iniciada</span>
+        <span class="val" id="s-time"></span>
+      </div>
+      <div class="session-row">
+        <span class="key">Verificación 2FA</span>
+        <span class="badge badge-green">✓ confirmada</span>
+      </div>
+      <div class="session-row">
+        <span class="key">Nivel de acceso</span>
+        <span class="badge badge-purple">admin</span>
+      </div>
+      <div class="session-row">
+        <span class="key">Cierre automático</span>
+        <span class="val">5 min sin actividad</span>
+      </div>
+    </div>
+
+    <div class="alert alert-warn" id="warn-inactivity" style="display:none;margin-bottom:.75rem">
+      ⚠ Sesión a punto de cerrar por inactividad…
+    </div>
+    <div class="alert alert-danger" id="warn-expired" style="display:none;margin-bottom:.75rem">
+      Sesión cerrada automáticamente por inactividad.
+    </div>
+
+    <button class="btn-ghost" onclick="doLogout()">Cerrar sesión</button>
+  </div>
+
+  <div class="footer">
+    Sistema protegido · <a href="#">Política de privacidad</a>
+  </div>
+
+</div>
+
+<script>
+// ─── Base de datos en memoria ───────────────────────────────────────────────
+const DB = {
+  users: {
+    "santiago@lito.co": {
+      password: "Lito2024!",
+      name: "Santiago",
+      failedAttempts: 0,
+      locked: false,
+      twoFAEnabled: true
+    }
+  }
+};
+
+// ─── Estado ──────────────────────────────────────────────────────────────────
+let state = {
+  currentUser: null,
+  otp: null,
+  otpTimer: null,
+  sessionTimer: null,
+  inactivityTimer: null,
+  otpSec: 120,
+  sessionSec: 300,
+};
+
+const OTP_TIMEOUT = 120;
+const SESSION_TIMEOUT = 300;
+const INACTIVITY_WARN = 30;
+
+// ─── Utilidades ──────────────────────────────────────────────────────────────
+function $(id){ return document.getElementById(id); }
+
+function showError(id, msg){
+  const el = $(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = 'shake .3s ease both';
+}
+function hideError(id){ $(id).style.display = 'none'; }
+
+function showPanel(panels, show){
+  panels.forEach(id => { $(id).style.display = 'none'; });
+  $(show).style.display = 'block';
+}
+
+function togglePass(inputId, btn){
+  const inp = $(inputId);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.innerHTML = show
+    ? '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+    : '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+
+function fillDemo(){
+  $('inp-email').value = 'santiago@lito.co';
+  $('inp-pass').value = 'Lito2024!';
+  $('inp-pass').type = 'password';
+}
+
+function generateOTP(){
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+// ─── Login ────────────────────────────────────────────────────────────────────
+function doLogin(){
+  hideError('err-login');
+  const email = $('inp-email').value.trim().toLowerCase();
+  const pass = $('inp-pass').value;
+  const user = DB.users[email];
+
+  if(!user){
+    showError('err-login', 'Correo o contraseña incorrectos.');
+    return;
+  }
+  if(user.locked){
+    showError('err-login', 'Cuenta bloqueada tras múltiples intentos fallidos. Contacta soporte.');
+    return;
+  }
+  if(user.password !== pass){
+    user.failedAttempts++;
+    const rem = 3 - user.failedAttempts;
+    if(user.failedAttempts >= 3){
+      user.locked = true;
+      showError('err-login', '🔒 Cuenta bloqueada. Demasiados intentos incorrectos.');
+    } else {
+      showError('err-login', `Contraseña incorrecta. Intentos restantes: ${rem}`);
+    }
+    return;
+  }
+
+  user.failedAttempts = 0;
+  state.currentUser = email;
+  launchOTP();
+}
+
+// ─── OTP ──────────────────────────────────────────────────────────────────────
+function launchOTP(){
+  state.otp = generateOTP();
+  $('otp-val').textContent = state.otp;
+  $('lbl-email').textContent = state.currentUser;
+  $('btn-verify').disabled = false;
+  hideError('err-2fa');
+
+  showPanel(['panel-login','panel-2fa','panel-home'], 'panel-2fa');
+
+  const boxes = document.querySelectorAll('.otp-box');
+  boxes.forEach((b,i) => {
+    b.value = '';
+    b.classList.remove('filled');
+    b.oninput = () => {
+      b.value = b.value.replace(/\D/g,'').slice(-1);
+      b.classList.toggle('filled', !!b.value);
+      if(b.value && i < 5) boxes[i+1].focus();
+    };
+    b.onkeydown = e => {
+      if(e.key === 'Backspace' && !b.value && i > 0) boxes[i-1].focus();
+    };
+  });
+  setTimeout(() => boxes[0].focus(), 100);
+  startOTPTimer();
+}
+
+function startOTPTimer(){
+  clearInterval(state.otpTimer);
+  state.otpSec = OTP_TIMEOUT;
+  const fill = $('fill-otp');
+  const txt = $('txt-otp');
+  state.otpTimer = setInterval(() => {
+    state.otpSec--;
+    const pct = (state.otpSec / OTP_TIMEOUT) * 100;
+    fill.style.width = pct + '%';
+    fill.style.background = state.otpSec < 30 ? '#ff6b6b' : 'var(--accent)';
+    txt.textContent = `El código expira en ${state.otpSec}s`;
+    if(state.otpSec <= 0){
+      clearInterval(state.otpTimer);
+      state.otp = null;
+      showError('err-2fa', 'El código expiró. Solicita uno nuevo.');
+      $('btn-verify').disabled = true;
+    }
+  }, 1000);
+}
+
+function verify2FA(){
+  const boxes = document.querySelectorAll('.otp-box');
+  const entered = Array.from(boxes).map(b => b.value).join('');
+  if(entered.length < 6){
+    showError('err-2fa', 'Ingresa los 6 dígitos del código.');
+    return;
+  }
+  if(!state.otp){
+    showError('err-2fa', 'El código expiró. Solicita uno nuevo.');
+    return;
+  }
+  if(entered !== state.otp){
+    showError('err-2fa', 'Código incorrecto. Inténtalo de nuevo.');
+    document.querySelectorAll('.otp-box').forEach(b => { b.value = ''; b.classList.remove('filled'); });
+    document.querySelector('.otp-box').focus();
+    return;
+  }
+  clearInterval(state.otpTimer);
+  state.otp = null;
+  openSession();
+}
+
+function resendOTP(){
+  clearInterval(state.otpTimer);
+  hideError('err-2fa');
+  state.otp = generateOTP();
+  $('otp-val').textContent = state.otp;
+  $('btn-verify').disabled = false;
+  document.querySelectorAll('.otp-box').forEach(b => { b.value = ''; b.classList.remove('filled'); });
+  document.querySelector('.otp-box').focus();
+  startOTPTimer();
+}
+
+function backToLogin(){
+  clearInterval(state.otpTimer);
+  showPanel(['panel-login','panel-2fa','panel-home'], 'panel-login');
+}
+
+// ─── Sesión ───────────────────────────────────────────────────────────────────
+function openSession(){
+  const now = new Date();
+  $('session-email').textContent = state.currentUser;
+  $('session-name').textContent = DB.users[state.currentUser].name;
+  $('session-avatar').textContent = DB.users[state.currentUser].name[0].toUpperCase();
+  $('s-time').textContent = now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  showPanel(['panel-login','panel-2fa','panel-home'], 'panel-home');
+  startSessionTimer();
+  document.addEventListener('mousemove', resetActivity);
+  document.addEventListener('keydown', resetActivity);
+  document.addEventListener('click', resetActivity);
+}
+
+function startSessionTimer(){
+  clearInterval(state.sessionTimer);
+  clearTimeout(state.inactivityTimer);
+  state.sessionSec = SESSION_TIMEOUT;
+
+  const fill = $('fill-session');
+  const txt = $('txt-session');
+
+  state.sessionTimer = setInterval(() => {
+    state.sessionSec--;
+    const pct = (state.sessionSec / SESSION_TIMEOUT) * 100;
+    fill.style.width = pct + '%';
+    fill.style.background = state.sessionSec < 60 ? '#ff6b6b' : state.sessionSec < 120 ? 'var(--warn)' : 'var(--success)';
+
+    if(state.sessionSec <= INACTIVITY_WARN){
+      $('warn-inactivity').style.display = 'block';
+      txt.textContent = `⚠ Cerrando sesión en ${state.sessionSec}s por inactividad`;
+    } else {
+      $('warn-inactivity').style.display = 'none';
+      txt.textContent = `Sesión activa · cierre automático en ${Math.floor(state.sessionSec/60)}m ${state.sessionSec%60}s`;
+    }
+
+    if(state.sessionSec <= 0) expireSession();
+  }, 1000);
+}
+
+function resetActivity(){
+  if(!state.currentUser) return;
+  state.sessionSec = SESSION_TIMEOUT;
+  $('warn-inactivity').style.display = 'none';
+}
+
+function expireSession(){
+  clearInterval(state.sessionTimer);
+  removeActivityListeners();
+  $('warn-inactivity').style.display = 'none';
+  $('warn-expired').style.display = 'block';
+  $('fill-session').style.width = '0%';
+  setTimeout(() => {
+    $('warn-expired').style.display = 'none';
+    fullReset();
+    showPanel(['panel-login','panel-2fa','panel-home'], 'panel-login');
+  }, 2800);
+}
+
+function doLogout(){
+  clearInterval(state.sessionTimer);
+  removeActivityListeners();
+  fullReset();
+  showPanel(['panel-login','panel-2fa','panel-home'], 'panel-login');
+}
+
+function removeActivityListeners(){
+  document.removeEventListener('mousemove', resetActivity);
+  document.removeEventListener('keydown', resetActivity);
+  document.removeEventListener('click', resetActivity);
+}
+
+function fullReset(){
+  state.currentUser = null;
+  state.otp = null;
+  $('inp-pass').value = '';
+  hideError('err-login');
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  if($('panel-login').style.display !== 'none') doLogin();
+  else if($('panel-2fa').style.display !== 'none') verify2FA();
+});
+</script>
+</body>
+</html>
